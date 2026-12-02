@@ -20,8 +20,8 @@ function fresh() {
     combos: [],          // {id, name, style, moves:[ids]}
     stats: { technique: 5, musicality: 5, power: 5, creativity: 5, battleiq: 5 },
     record: { battles: 0, wins: 0, perfects: 0, sessions: 0, bestCombo: 0 },
-    look: { skin: '#c68863', top: 'top_purple', pants: 'pants_dark', shoes: 'shoes_white', cap: 'cap_black', glow: 'glow_violet' },
-    owned: ['top_purple', 'pants_dark', 'shoes_white', 'cap_none', 'cap_black', 'glow_violet'],
+    look: { body: 'm', hair: 'fade', hairColor: '#16100c', skin: '#c98f68', top: 'top_purple', print: 'print_dance', pants: 'pants_dark', shoes: 'shoes_white', cap: 'cap_none', glow: 'glow_violet' },
+    owned: ['top_purple', 'top_black_tee', 'top_white_tee', 'print_none', 'print_dance', 'pants_dark', 'shoes_white', 'cap_none', 'cap_black', 'glow_violet'],
     flags: {},
     story: 0,
     settings: { mode: 'arcade', latency: 0, reduceFx: false, volume: 0.8 },
@@ -34,7 +34,13 @@ export let S = load();
 function load() {
   try {
     const raw = localStorage.getItem(KEY);
-    if (raw) return Object.assign(fresh(), JSON.parse(raw));
+    if (raw) {
+      const f = fresh(), s = Object.assign(f, JSON.parse(raw));
+      // міграція старих збережень: нові поля зовнішності й безкоштовні речі
+      s.look = { ...fresh().look, ...s.look };
+      for (const id of fresh().owned) if (!s.owned.includes(id)) s.owned.push(id);
+      return s;
+    }
   } catch (e) { /* ігноруємо */ }
   return fresh();
 }
@@ -52,12 +58,12 @@ export function addStyle(id) {
   save();
 }
 
-export function startGame(nickname, style, skin) {
+export function startGame(nickname, style, look) {
   S.created = true;
   S.nickname = nickname;
   S.primary = style;
   S.activeStyle = style;
-  S.look.skin = skin;
+  Object.assign(S.look, look);
   addStyle(style);
   save();
 }

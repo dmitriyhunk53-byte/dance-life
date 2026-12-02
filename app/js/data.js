@@ -264,17 +264,17 @@ export const LESSON_BY_ID = Object.fromEntries(Object.values(LESSONS).flat().map
 
 // ---------- Суперники (NPC) ----------
 export const NPCS = {
-  nova:    { id: 'nova', name: 'NOVA', arche: 'Універсал', style: 'hiphop', skill: 0.55, bias: {}, look: { top: '#22d3ee', pants: '#1e293b', cap: '#22d3ee', skin: '#c68863' },
+  nova:    { id: 'nova', name: 'NOVA', arche: 'Універсал', style: 'hiphop', skill: 0.55, bias: {}, look: { body: 'f', hair: 'curly', hairColor: '#2a1a10', top: '#0e9fb8', topKind: 'tee', print: 'star', pants: '#23262d', pantsKind: 'cargo', shoes: '#f5f5f5', cap: null, skin: '#a86e48', glow: '#22d3ee' },
              quote: 'Новенький? Покажи, що вмієш!' },
-  maxvolt: { id: 'maxvolt', name: 'MAX VOLT', arche: 'Агресивний батлер', style: 'hiphop', skill: 0.62, bias: { performance: 0.12, creativity: -0.06 }, look: { top: '#ef4444', pants: '#111827', cap: '#facc15', skin: '#8d5a3b' },
+  maxvolt: { id: 'maxvolt', name: 'MAX VOLT', arche: 'Агресивний батлер', style: 'hiphop', skill: 0.62, bias: { performance: 0.12, creativity: -0.06 }, look: { body: 'm', hair: 'fade', hairColor: '#120c08', top: '#b91c1c', topKind: 'hoodie', print: 'bolt', pants: '#141414', pantsKind: 'track', shoes: '#facc15', cap: '#111111', skin: '#82522f', glow: '#facc15' },
              quote: 'Студійний хлопчик? Тут вулиця, не клас.' },
-  robok:   { id: 'robok', name: 'ROBO-K', arche: 'Технічний танцівник', style: 'popping', skill: 0.68, bias: { technique: 0.14, creativity: -0.1 }, look: { top: '#94a3b8', pants: '#334155', cap: null, skin: '#e0b48c' },
+  robok:   { id: 'robok', name: 'ROBO-K', arche: 'Технічний танцівник', style: 'popping', skill: 0.68, bias: { technique: 0.14, creativity: -0.1 }, look: { body: 'm', hair: 'buzz', hairColor: '#2b2b2b', top: '#7c8594', topKind: 'bomber', print: null, pants: '#2d3440', pantsKind: 'cargo', shoes: '#e5e7eb', cap: null, skin: '#e5b994', glow: '#94a3b8' },
              quote: 'Кожен хіт — на своєму місці. А в тебе?' },
-  lina:    { id: 'lina', name: 'LINA ECHO', arche: 'Майстер музикальності', style: 'waacking', skill: 0.7, bias: { musicality: 0.15, technique: -0.05 }, look: { top: '#ff3df0', pants: '#4c1d95', cap: null, skin: '#f1c7a5', hair: '#111' },
+  lina:    { id: 'lina', name: 'LINA ECHO', arche: 'Майстер музикальності', style: 'waacking', skill: 0.7, bias: { musicality: 0.15, technique: -0.05 }, look: { body: 'f', hair: 'long', hairColor: '#120c08', top: '#d9468f', topKind: 'tank', print: 'tiedye', pants: '#3b1d6e', pantsKind: 'jeans', shoes: '#ffffff', cap: null, skin: '#f3d2b8', glow: '#ff3df0' },
              quote: 'Я чую кожен акцент. Послухаємо тебе.' },
-  spark:   { id: 'spark', name: 'SPARK', arche: 'Імпровізатор', style: 'hiphop', skill: 0.72, bias: { creativity: 0.15, technique: -0.08 }, look: { top: '#a3e635', pants: '#14532d', cap: '#a3e635', skin: '#6b4226' },
+  spark:   { id: 'spark', name: 'SPARK', arche: 'Імпровізатор', style: 'hiphop', skill: 0.72, bias: { creativity: 0.15, technique: -0.08 }, look: { body: 'm', hair: 'braids', hairColor: '#16100c', top: '#7aa62a', topKind: 'tee', print: 'tag', pants: '#1b3a24', pantsKind: 'cargo', shoes: '#a3e635', cap: null, skin: '#5a3820', glow: '#a3e635' },
              quote: 'Я ніколи не повторююсь. Зможеш так само?' },
-  kingzero:{ id: 'kingzero', name: 'KING ZERO', arche: 'Чемпіон Underground', style: 'hiphop', skill: 0.8, bias: { technique: 0.05, performance: 0.06 }, look: { top: '#fbbf24', pants: '#000000', cap: '#000000', skin: '#a0673f' },
+  kingzero:{ id: 'kingzero', name: 'KING ZERO', arche: 'Чемпіон Underground', style: 'hiphop', skill: 0.8, bias: { technique: 0.05, performance: 0.06 }, look: { body: 'm', hair: 'fade', hairColor: '#0b0705', top: '#0d0d0d', topKind: 'hoodie', print: 'crown', pants: '#0d0d0d', pantsKind: 'track', shoes: '#fbbf24', cap: '#e8a317', skin: '#a86e48', glow: '#fbbf24' },
              quote: 'Underground — моя територія. Доведи, що ти гідний.' },
 };
 
@@ -293,15 +293,36 @@ export const LOCATIONS = [
 
 // ---------- Магазин косметики ----------
 export const SHOP = [
-  { id: 'top_purple', cat: 'top', name: 'Худі Neon Violet', color: '#7c3aed', price: 0 },
-  { id: 'top_gold', cat: 'top', name: 'Худі Gold Rush', color: '#f59e0b', price: 80 },
-  { id: 'top_cyan', cat: 'top', name: 'Футболка Cyan Wave', color: '#06b6d4', price: 60 },
-  { id: 'top_pink', cat: 'top', name: 'Бомбер Pink Flash', color: '#ec4899', price: 120 },
-  { id: 'top_white', cat: 'top', name: 'Оверсайз White', color: '#e5e7eb', price: 90 },
-  { id: 'pants_dark', cat: 'pants', name: 'Карго Night', color: '#1f2937', price: 0 },
-  { id: 'pants_denim', cat: 'pants', name: 'Джинси Denim', color: '#1d4ed8', price: 70 },
-  { id: 'pants_camo', cat: 'pants', name: 'Карго Olive', color: '#4d7c0f', price: 90 },
-  { id: 'pants_red', cat: 'pants', name: 'Треники Red', color: '#b91c1c', price: 100 },
+  { id: 'top_purple', cat: 'top', kind: 'hoodie', name: 'Худі Neon Violet', color: '#6d28d9', price: 0 },
+  { id: 'top_black_tee', cat: 'top', kind: 'tee', name: 'Футболка Black', color: '#18181b', price: 0 },
+  { id: 'top_white_tee', cat: 'top', kind: 'tee', name: 'Футболка White', color: '#ececec', price: 0 },
+  { id: 'top_gold', cat: 'top', kind: 'hoodie', name: 'Худі Gold Rush', color: '#e8a317', price: 80 },
+  { id: 'top_cyan', cat: 'top', kind: 'tee', name: 'Футболка Cyan Wave', color: '#0e9fb8', price: 60 },
+  { id: 'top_pink', cat: 'top', kind: 'bomber', name: 'Бомбер Pink Flash', color: '#d9468f', price: 120 },
+  { id: 'top_olive', cat: 'top', kind: 'bomber', name: 'Бомбер Olive', color: '#5b6b2f', price: 110 },
+  { id: 'top_grey', cat: 'top', kind: 'hoodie', name: 'Худі Grey Melange', color: '#8a8f98', price: 70 },
+  { id: 'top_red_tank', cat: 'top', kind: 'tank', name: 'Майка Red', color: '#c0262d', price: 50 },
+  { id: 'top_white_tank', cat: 'top', kind: 'tank', name: 'Майка White', color: '#f1f1f1', price: 50 },
+  { id: 'print_none', cat: 'print', print: null, name: 'Без принта', price: 0 },
+  { id: 'print_dance', cat: 'print', print: 'dance', name: 'DANCE LIFE', price: 0 },
+  { id: 'print_stripes', cat: 'print', print: 'stripes', name: 'Смуги', price: 40 },
+  { id: 'print_check', cat: 'print', print: 'check', name: 'Шахівка', price: 50 },
+  { id: 'print_star', cat: 'print', print: 'star', name: 'Неонова зірка', price: 60 },
+  { id: 'print_bolt', cat: 'print', print: 'bolt', name: 'Блискавка', price: 60 },
+  { id: 'print_num', cat: 'print', print: 'num', name: 'Номер 23', price: 70 },
+  { id: 'print_tag', cat: 'print', print: 'tag', name: 'Графіті-тег', price: 90 },
+  { id: 'print_camo', cat: 'print', print: 'camo', name: 'Камуфляж', price: 100 },
+  { id: 'print_eq', cat: 'print', print: 'eq', name: 'Еквалайзер (живий)', price: 120 },
+  { id: 'print_flames', cat: 'print', print: 'flames', name: 'Полум\'я', price: 140 },
+  { id: 'print_tiedye', cat: 'print', print: 'tiedye', name: 'Тай-дай', price: 150 },
+  { id: 'print_crown', cat: 'print', print: 'crown', name: 'Корона LEGEND', price: 200 },
+  { id: 'pants_dark', cat: 'pants', kind: 'cargo', name: 'Карго Night', color: '#23262d', price: 0 },
+  { id: 'pants_denim', cat: 'pants', kind: 'jeans', name: 'Джинси Denim', color: '#2f4f86', price: 70 },
+  { id: 'pants_camo', cat: 'pants', kind: 'cargo', name: 'Карго Olive', color: '#556b2f', price: 90 },
+  { id: 'pants_beige', cat: 'pants', kind: 'cargo', name: 'Карго Sand', color: '#b59b74', price: 80 },
+  { id: 'pants_red', cat: 'pants', kind: 'track', name: 'Треники Red', color: '#a51d24', price: 100 },
+  { id: 'pants_track_black', cat: 'pants', kind: 'track', stripe: '#f5f5f5', name: 'Треники з лампасами', color: '#141414', price: 120 },
+  { id: 'pants_track_navy', cat: 'pants', kind: 'track', stripe: '#ffc94d', name: 'Треники Navy Gold', color: '#1e2a55', price: 130 },
   { id: 'shoes_white', cat: 'shoes', name: 'Кросівки Clean', color: '#f8fafc', price: 0 },
   { id: 'shoes_gold', cat: 'shoes', name: 'Кросівки Gold', color: '#fbbf24', price: 110 },
   { id: 'shoes_neon', cat: 'shoes', name: 'Кросівки Neon', color: '#a3e635', price: 90 },
@@ -314,8 +335,11 @@ export const SHOP = [
   { id: 'glow_cyan', cat: 'glow', name: 'Аура Cyan', color: '#22d3ee', price: 150 },
   { id: 'glow_pink', cat: 'glow', name: 'Аура Pink', color: '#ff3df0', price: 200 },
 ];
-export const SHOP_CATS = { top: 'Верх', pants: 'Низ', shoes: 'Взуття', cap: 'Кепки', glow: 'Аура' };
-export const SKINS = ['#f1c7a5', '#e0b48c', '#c68863', '#a0673f', '#8d5a3b', '#5c3a21'];
+export const SHOP_CATS = { top: 'Верх', print: 'Принти', pants: 'Низ', shoes: 'Взуття', cap: 'Кепки', glow: 'Аура' };
+export const SKINS = ['#f3d2b8', '#e5b994', '#c98f68', '#a86e48', '#82522f', '#5a3820'];
+export const HAIR_STYLES = { fade: 'Фейд', buzz: 'Коротка', curly: 'Кучері', braids: 'Коси', long: 'Довге', bun: 'Пучок' };
+export const HAIR_COLORS = ['#16100c', '#3b2416', '#6b3f22', '#a8642c', '#d6b26a', '#c9c3bb', '#7c3aed', '#e83fa8'];
+export const BODIES = { m: 'Хлопець', f: 'Дівчина' };
 
 export const TITLES = ['Beginner', 'Rookie', 'Street Dancer', 'Advanced', 'Pro Dancer', 'Battle Master', 'Champion', 'International', 'Elite', 'Street Legend'];
 

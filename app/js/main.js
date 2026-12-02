@@ -4,9 +4,9 @@ import { S, save, resetAll, addStyle, startGame, mastery, knownMoves, updateMast
   lessonInfo, isUnlocked, checkUnlocks, storyStep, xpForLevel, styleXpForLevel, titleFor, defaultCombo, ACHIEVEMENTS } from './state.js';
 import * as A from './audio.js';
 import { runSession, calibrate } from './rhythm.js';
-import { mountPreview } from './dancer.js';
+import { mountPreview, drawPrintSwatch } from './dancer.js';
 
-const { STYLES, STYLE_ORDER, MOVES, MOVE_BY_ID, LESSONS, NPCS, LOCATIONS, SHOP, SHOP_CATS, SKINS, MASTERY, CRITERIA, CRIT_TIPS, STORY } = D;
+const { STYLES, STYLE_ORDER, MOVES, MOVE_BY_ID, LESSONS, NPCS, LOCATIONS, SHOP, SHOP_CATS, SKINS, HAIR_STYLES, HAIR_COLORS, BODIES, MASTERY, CRITERIA, CRIT_TIPS, STORY } = D;
 const app = document.getElementById('app');
 let tab = 'map';
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -58,7 +58,9 @@ const waitClose = (m) => new Promise((r) => { const obs = new MutationObserver((
 
 // ---------- Онбординг ----------
 function onboarding() {
-  let step = 0, nick = '', skin = SKINS[2], style = 'hiphop';
+  let step = 0, nick = '', style = 'hiphop';
+  const look = { body: 'm', hair: 'fade', hairColor: HAIR_COLORS[0], skin: SKINS[2] };
+  const lookNow = () => ({ ...S.look, ...look });
   const draw = () => {
     if (step === 0) {
       app.innerHTML = `<div class="onb splash">
@@ -73,15 +75,15 @@ function onboarding() {
       app.innerHTML = `<div class="onb">
         <div class="onb-bg dim"></div>
         <h1 class="h-neon">Створи танцівника</h1>
-        <canvas class="preview tall js-pv"></canvas>
+        <canvas class="preview xl js-pv"></canvas>
         <label class="field"><span>Нікнейм</span><input class="js-nick" maxlength="16" placeholder="Напр. B-Flow" value="${esc(nick)}"></label>
-        <div class="field"><span>Тон шкіри</span><div class="swatches">${SKINS.map(c => `<button class="sw ${c === skin ? 'on' : ''}" style="--c:${c}" data-c="${c}"></button>`).join('')}</div></div>
+        ${lookEditorHtml(look)}
         <button class="btn primary big js-next" ${nick.trim() ? '' : 'disabled'}>Далі</button>
       </div>`;
-      mountPreview($('.js-pv'), () => ({ move: MOVE_BY_ID.hh_bounce, look: { ...S.look, skin }, bpm: 92 }));
+      mountPreview($('.js-pv'), () => ({ move: null, look: lookNow(), bpm: 92 }));
       const inp = $('.js-nick');
       inp.oninput = () => { nick = inp.value; $('.js-next').disabled = !nick.trim(); };
-      $$('.sw').forEach(b => b.onclick = () => { skin = b.dataset.c; $$('.sw').forEach(x => x.classList.toggle('on', x === b)); });
+      bindLookEditor(app, look, () => { const v = inp.value; draw(); const i2 = $('.js-nick'); i2.value = v; });
       $('.js-next').onclick = () => { step = 2; draw(); };
     } else if (step === 2) {
       app.innerHTML = `<div class="onb">
@@ -95,7 +97,7 @@ function onboarding() {
           </button>`; }).join('')}</div>
         <button class="btn primary big js-next">Обрати ${STYLES[style].name}</button>
       </div>`;
-      $$('.js-mini').forEach(cv => { const id = cv.dataset.id; mountPreview(cv, () => ({ move: D.movesOf(id)[0], look: { ...S.look, skin }, bpm: STYLES[id].bpm, lowFx: true })); });
+      $$('.js-mini').forEach(cv => { const id = cv.dataset.id; mountPreview(cv, () => ({ move: D.movesOf(id)[0], look: lookNow(), bpm: STYLES[id].bpm, lowFx: true })); });
       $$('.style-card').forEach(b => b.onclick = () => { style = b.dataset.id; $$('.style-card').forEach(x => x.classList.toggle('on', x === b)); $('.js-next').textContent = 'Обрати ' + STYLES[style].name; });
       $('.js-next').onclick = () => { step = 3; draw(); };
     } else {
@@ -107,10 +109,30 @@ function onboarding() {
         </div>
         <button class="btn primary big js-go">Вперед до студії!</button>
       </div>`;
-      $('.js-go').onclick = () => { startGame(nick.trim(), style, skin); A.sfx('unlock'); tab = 'map'; render(); };
+      $('.js-go').onclick = () => { startGame(nick.trim(), style, look); A.sfx('unlock'); tab = 'map'; render(); };
     }
   };
   draw();
+}
+
+// ---------- Редактор зовнішності (онбординг + вкладка «Стиль») ----------
+function lookEditorHtml(lk) {
+  return `<div class="look-ed">
+    <div class="field"><span>Тип персонажа</span><div class="seg wide">${Object.entries(BODIES).map(([k, n]) => `<button class="${lk.body === k ? 'on' : ''}" data-body="${k}">${n}</button>`).join('')}</div></div>
+    <div class="field"><span>Тон шкіри</span><div class="swatches">${SKINS.map(c => `<button class="sw ${c === lk.skin ? 'on' : ''}" style="--c:${c}" data-skin="${c}"></button>`).join('')}</div></div>
+    <div class="field"><span>Зачіска</span><div class="chips-row wrap">${Object.entries(HAIR_STYLES).map(([k, n]) => `<button class="chip ${lk.hair === k ? 'on' : ''}" data-hair="${k}">${n}</button>`).join('')}</div></div>
+    <div class="field"><span>Колір волосся</span><div class="swatches">${HAIR_COLORS.map(c => `<button class="sw sm ${c === lk.hairColor ? 'on' : ''}" style="--c:${c}" data-hc="${c}"></button>`).join('')}</div></div>
+  </div>`;
+}
+function bindLookEditor(root, lk, redraw) {
+  $$('[data-body]', root).forEach(b => b.onclick = () => {
+    lk.body = b.dataset.body;
+    if (lk.body === 'f' && (lk.hair === 'fade' || lk.hair === 'buzz')) lk.hair = 'long';
+    redraw();
+  });
+  $$('[data-skin]', root).forEach(b => b.onclick = () => { lk.skin = b.dataset.skin; redraw(); });
+  $$('[data-hair]', root).forEach(b => b.onclick = () => { lk.hair = b.dataset.hair; redraw(); });
+  $$('[data-hc]', root).forEach(b => b.onclick = () => { lk.hairColor = b.dataset.hc; redraw(); });
 }
 
 // ---------- Оболонка ----------
@@ -514,7 +536,7 @@ function totalOf(cr, style) {
 function sumCrit(a, b) { const o = {}; for (const k of Object.keys(CRITERIA)) o[k] = (a[k] + b[k]) / 2; return o; }
 
 // ---------- Батл ----------
-function npcLook(npc) { return { skin: npc.look.skin, top: npc.look.top, pants: npc.look.pants, shoes: '#f8fafc', cap: npc.look.cap, glow: npc.look.top, hair: npc.look.hair }; }
+function npcLook(npc) { return npc.look; }
 
 async function startBattle(npc, o = {}) {
   const style = S.activeStyle;
@@ -661,19 +683,26 @@ function screenBattles(scr) {
 }
 
 // ---------- СТИЛЬ (магазин) ----------
-let shopCat = 'top';
+let shopCat = 'top', previewMove = false;
+const KIND_NAMES = { hoodie: 'худі', tee: 'футболка', tank: 'майка', bomber: 'бомбер', cargo: 'карго', jeans: 'джинси', track: 'треники' };
 function screenStyle(scr) {
-  scr.innerHTML = `<div class="shop-top"><canvas class="preview tall js-pv"></canvas>
-      <div class="skin-row">${SKINS.map(c => `<button class="sw ${c === S.look.skin ? 'on' : ''}" style="--c:${c}" data-c="${c}"></button>`).join('')}</div></div>
-    <div class="chips-row">${Object.entries(SHOP_CATS).map(([k, n]) => `<button class="chip ${k === shopCat ? 'on' : ''}" data-c="${k}">${n}</button>`).join('')}</div>
-    <div class="shop-grid">${SHOP.filter(i => i.cat === shopCat).map(i => {
+  const topColor = (SHOP.find(i => i.id === S.look.top) || {}).color || '#6d28d9';
+  const glow = (SHOP.find(i => i.id === S.look.glow) || {}).color || '#a855f7';
+  const cats = { look: 'Зовнішність', ...SHOP_CATS };
+  scr.innerHTML = `<div class="shop-top"><canvas class="preview xl js-pv"></canvas>
+      <button class="btn sm ghost pv-move js-pvmove">${previewMove ? '⏸ Пауза' : '▶ Танець'}</button></div>
+    <div class="chips-row">${Object.entries(cats).map(([k, n]) => `<button class="chip ${k === shopCat ? 'on' : ''}" data-c="${k}">${n}</button>`).join('')}</div>
+    ${shopCat === 'look' ? lookEditorHtml(S.look) : `<div class="shop-grid">${SHOP.filter(i => i.cat === shopCat).map(i => {
       const own = S.owned.includes(i.id), eq = S.look[i.cat] === i.id;
-      return `<button class="item ${eq ? 'eq' : ''}" data-id="${i.id}"><i class="swatch" style="--c:${i.color || 'transparent'}">${i.color ? '' : '∅'}</i>
-        <b>${i.name}</b><small>${eq ? 'Одягнено' : own ? 'Одягнути' : `${ico('coin')} ${i.price}`}</small></button>`; }).join('')}</div>
-    <p class="muted center small">Одяг лише косметичний — він не впливає на оцінки.</p>`;
-  mountPreview($('.js-pv', scr), () => ({ move: D.movesOf(S.activeStyle)[0], look: S.look, bpm: STYLES[S.activeStyle].bpm, lowFx: S.settings.reduceFx }));
-  $$('.skin-row .sw', scr).forEach(b => b.onclick = () => { S.look.skin = b.dataset.c; save(); render(); });
-  $$('.chips-row .chip', scr).forEach(b => b.onclick = () => { shopCat = b.dataset.c; render(); });
+      const sw = i.cat === 'print' ? `<canvas class="swatch pr" data-print="${i.print || ''}"></canvas>` : `<i class="swatch" style="--c:${i.color || 'transparent'}">${i.color ? '' : '∅'}</i>`;
+      return `<button class="item ${eq ? 'eq' : ''}" data-id="${i.id}">${sw}
+        <b>${i.name}</b>${i.kind ? `<em>${KIND_NAMES[i.kind]}${i.stripe ? ' · лампаси' : ''}</em>` : ''}<small>${eq ? 'Одягнено' : own ? 'Одягнути' : `${ico('coin')} ${i.price}`}</small></button>`; }).join('')}</div>`}
+    <p class="muted center small">${shopCat === 'print' ? 'Принт друкується на верхньому одязі — спробуй з різними кольорами худі й футболок.' : 'Одяг лише косметичний — він не впливає на оцінки.'}</p>`;
+  mountPreview($('.js-pv', scr), () => ({ move: previewMove ? D.movesOf(S.activeStyle)[0] : null, look: S.look, bpm: STYLES[S.activeStyle].bpm, lowFx: S.settings.reduceFx }));
+  $('.js-pvmove', scr).onclick = () => { previewMove = !previewMove; render(); };
+  $$('canvas.pr', scr).forEach(cv => drawPrintSwatch(cv, cv.dataset.print || null, topColor, glow));
+  if (shopCat === 'look') bindLookEditor(scr, S.look, () => { save(); render(); });
+  $$('.chips-row .chip[data-c]', scr).forEach(b => b.onclick = () => { shopCat = b.dataset.c; render(); });
   $$('.item', scr).forEach(b => b.onclick = () => {
     const it = SHOP.find(x => x.id === b.dataset.id);
     if (S.owned.includes(it.id)) { S.look[it.cat] = it.id; save(); render(); return; }

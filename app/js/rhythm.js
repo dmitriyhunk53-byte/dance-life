@@ -537,7 +537,8 @@ export function runSession(cfg) {
       }
       if (stumble > 0) pose = lerpPose(pose, resolvePose('sad'), stumble * 0.6);
       const look = npcMode ? cfg.npc.look : cfg.look;
-      drawDancer(c, L.dx, L.floor, L.dh, pose, look, { pulse, lowFx });
+      const mood = stumble > 0.2 ? 'sad' : (npcMode || res.combo >= 8 || beat >= chart.endBeat) ? 'happy' : 'neutral';
+      drawDancer(c, L.dx, L.floor, L.dh, pose, look, { pulse, lowFx, mood, beat });
       if (!npcMode) drawLane(now, beat);
       drawHud(now, beat);
       drawFx(dt);

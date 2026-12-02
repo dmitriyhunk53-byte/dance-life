@@ -1,5 +1,5 @@
 // Dance Life — service worker: офлайн-кеш застосунку
-const VERSION = 'dl-v1';
+const VERSION = 'dl-v2';
 const FILES = [
   './', 'index.html', 'manifest.webmanifest', 'css/style.css',
   'js/main.js', 'js/data.js', 'js/state.js', 'js/audio.js', 'js/dancer.js', 'js/rhythm.js',
